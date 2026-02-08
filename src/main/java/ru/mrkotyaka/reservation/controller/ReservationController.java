@@ -9,6 +9,7 @@ import org.springframework.web.bind.annotation.*;
 import ru.mrkotyaka.reservation.dto.RequestDTO;
 import ru.mrkotyaka.reservation.dto.ResponseDTO;
 import ru.mrkotyaka.reservation.dto.RoomDTO;
+import ru.mrkotyaka.reservation.entity.ReservationEntity;
 import ru.mrkotyaka.reservation.entity.RoomEntity;
 import ru.mrkotyaka.reservation.service.ReservationService;
 
@@ -68,5 +69,26 @@ public class ReservationController {
     public ResponseEntity<ResponseDTO> createReservation(@RequestBody RequestDTO reservationToCreate) {
         return ResponseEntity.status(HttpStatus.CREATED)
                 .body(reservationService.save(reservationToCreate));
+    }
+
+    @PutMapping("/{id}")
+    public ResponseEntity<ResponseDTO> updateReservationById(@PathVariable Long id, @RequestBody RequestDTO reservationToUpdate) {
+        log.info("Update reservation with id {}, reservationToUpdate = {}", id, reservationToUpdate);
+        var updated = reservationService.updateReservationById(id, reservationToUpdate);
+//        return ResponseEntity.status(HttpStatus.OK).body(updated);
+        return ResponseEntity.ok(updated);
+    }
+
+    @DeleteMapping("/{id}")
+    public ResponseEntity<Void> deleteReservation(@PathVariable Long id) {
+        log.info("Delete reservation with id {}", id);
+        reservationService.deleteReservationById(id);
+        return ResponseEntity.noContent().build();
+    }
+
+    @PostMapping("/{id}/approve")
+    public ResponseEntity<ResponseDTO> approveReservation(@PathVariable Long id) {
+        log.info("Approve reservation with id {}", id);
+        return ResponseEntity.ok(reservationService.approveReservationById(id));
     }
 }

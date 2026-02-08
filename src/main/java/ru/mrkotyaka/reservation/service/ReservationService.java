@@ -4,6 +4,9 @@ import jakarta.persistence.EntityNotFoundException;
 import lombok.RequiredArgsConstructor;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
+import org.springframework.mail.SimpleMailMessage;
+import org.springframework.mail.javamail.JavaMailSender;
+import org.springframework.mail.javamail.JavaMailSenderImpl;
 import org.springframework.stereotype.Service;
 import ru.mrkotyaka.reservation.domain.ReservationStatus;
 import ru.mrkotyaka.reservation.dto.RequestDTO;
@@ -28,6 +31,7 @@ public class ReservationService {
     private final RoomRepository roomRepository;
     private final ReservationMapper reservationMapper;
     private final RoomMapper roomMapper;
+    private final JavaMailSender mailSender;
 
     public List<ResponseDTO> findAll() {
         return reservationRepository.findAll()
@@ -80,7 +84,7 @@ public class ReservationService {
         );
 
         if (isBusy) {
-            throw new IllegalStateException("Комната " +reservationToCreate.roomNumber()+ " уже занята на эти даты!");
+            throw new IllegalStateException("Комната " + reservationToCreate.roomNumber() + " уже занята на эти даты!");
         }
 
 
@@ -107,9 +111,8 @@ public class ReservationService {
     private void enrichEntity(ReservationEntity reservationEntity, CustomerEntity customer) {
 //        reservationEntity.setRoomId(1);
         reservationEntity.setCustomer(customer);
-        reservationEntity.setStatus(ReservationStatus.APPROVED);
+        reservationEntity.setStatus(ReservationStatus.PENDING);
     }
-
 
 
     public List<RoomDTO> getFreeRooms(LocalDate startDate, LocalDate endDate) {
@@ -117,5 +120,75 @@ public class ReservationService {
         return rooms.stream()
                 .map(roomMapper::toRoomDTO) // Маппим в DTO без вложенных списков
                 .toList();
+    }
+
+    public ResponseDTO updateReservationById(Long id, RequestDTO reservationToUpdate) {
+
+        ReservationEntity reservationEntity = reservationRepository.findById(id)
+                .orElseThrow(() -> new EntityNotFoundException("Reservation_not_found_with_id: " + id));
+
+
+        roomRepository.findById(reservationToUpdate.roomNumber()).ifPresent(reservationEntity::setRoom);
+        reservationEntity.setReservationStartDate(reservationToUpdate.reservationStartDate());
+        reservationEntity.setReservationEndDate(reservationToUpdate.reservationEndDate());
+
+        return reservationMapper.toResponseDTO(reservationRepository.save(reservationEntity));
+    }
+
+    public void deleteReservationById(Long id) {
+        //переделать на смену статуса и внесение даты удаления, а не тупое удаление записи
+        reservationRepository.deleteReservationById(id);
+    }
+
+    public ResponseDTO approveReservationById(Long id) {
+        ReservationEntity reservationEntity = reservationRepository.findById(id)
+                .orElseThrow(() -> new EntityNotFoundException("Reservation_not_found_with_id: " + id));
+
+        log.info("customer nickName is " +  reservationEntity.getCustomer().getNickname()
+                + ". id " + reservationEntity.getId()
+                + ". Status " + reservationEntity.getStatus());
+
+        if (!reservationEntity.getStatus().equals(ReservationStatus.PENDING)) {
+            throw new IllegalStateException("Reservation_" + id + "_not_in_PENDING_status");
+        }
+
+        if (isReservationConflict(reservationEntity)) {
+            throw new IllegalStateException("Reservation_" + id + "_has_date_conflict");
+        }
+
+        CustomerEntity customer = reservationEntity.getCustomer();
+
+        reservationEntity.setStatus(ReservationStatus.APPROVED);
+
+        String to = customer.getEmail();
+        String subject = "Reservation " + reservationEntity.getId();
+        String body = "Reservation " + id + " was approved. \nHave a nice day :)";
+        try {
+            sendEmail(to, subject, body);
+        } catch (Exception e) {
+            throw new RuntimeException(e);
+        }
+        log.info("Email was sending");
+
+        return reservationMapper.toResponseDTO(reservationRepository.save(reservationEntity));
+    }
+
+    public void sendEmail(String to, String subject, String body) {
+        SimpleMailMessage mailMessage = new SimpleMailMessage();
+        mailMessage.setTo(to);
+        mailMessage.setSubject(subject);
+        mailMessage.setText(body);
+        mailMessage.setFrom("mrkotyaka@gmail.com");
+
+        mailSender.send(mailMessage);
+    }
+
+    //TODO later
+    private boolean isReservationConflict(ReservationEntity reservationEntity) {
+//        if (reserv.id == reservInDB.id) continue;
+//        if (!reserv.roomiD == reservInDB.roomId) continue;
+//        if (!reservInDB.status == APPROVED) continue;
+//        if (reserv.startDate().isBefore(reservInDB.endDate()) && reservInDB.startDate().isBefore(reserv.endDate()) return true;
+        return false;
     }
 }

@@ -42,4 +42,6 @@ public interface ReservationRepository extends JpaRepository<ReservationEntity, 
     );
 
     List<ReservationEntity> findByCustomerNickname(String nickname);
+
+    void deleteReservationById(Long id);
 }
