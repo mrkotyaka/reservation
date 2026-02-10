@@ -2,6 +2,8 @@ package ru.mrkotyaka.reservation.entity;
 
 import jakarta.persistence.*;
 import jakarta.validation.constraints.Email;
+import jakarta.validation.constraints.NotBlank;
+import jakarta.validation.constraints.Pattern;
 import lombok.*;
 import org.hibernate.annotations.CreationTimestamp;
 import org.hibernate.annotations.UpdateTimestamp;
@@ -28,10 +30,15 @@ public class CustomerEntity {
     @Column(nullable = false, unique = true)
     private String nickname;
 
+    @Pattern(
+            regexp = "^[0-9]{6,10}$",
+            message = "Phone number must be 10–15 digits"
+    )
     @Column(name = "phoneNumber")
     private String phone_number;
 
-    @Email
+    @Email(message = "Please provide a valid email address")
+    @NotBlank(message = "Email is required")
     private String email;
 
     @CreationTimestamp
