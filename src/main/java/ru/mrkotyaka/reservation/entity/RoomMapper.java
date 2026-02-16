@@ -1,13 +1,11 @@
 package ru.mrkotyaka.reservation.entity;
 
 import org.mapstruct.Mapper;
-import org.mapstruct.Mapping;
-import ru.mrkotyaka.reservation.dto.ResponseDTO;
-import ru.mrkotyaka.reservation.dto.RoomDTO;
+import ru.mrkotyaka.reservation.dto.RoomDto;
 
 @Mapper(componentModel = "spring")
 public interface RoomMapper {
 
 //    @Mapping(source = "status", target = "reservationStatus")
-    RoomDTO toRoomDTO(RoomEntity entity);
+    RoomDto toRoomDTO(RoomEntity entity);
 }

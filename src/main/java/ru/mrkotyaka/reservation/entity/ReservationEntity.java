@@ -4,7 +4,6 @@ import jakarta.persistence.*;
 import lombok.*;
 import org.hibernate.annotations.CreationTimestamp;
 import org.hibernate.annotations.UpdateTimestamp;
-import ru.mrkotyaka.reservation.domain.ReservationStatus;
 
 import java.time.LocalDate;
 import java.time.LocalDateTime;

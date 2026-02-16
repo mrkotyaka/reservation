@@ -1,7 +1,10 @@
 package ru.mrkotyaka.reservation.dto;
 
+import jakarta.validation.constraints.FutureOrPresent;
+import jakarta.validation.constraints.NotNull;
 import lombok.*;
-import ru.mrkotyaka.reservation.domain.ReservationStatus;
+import org.springframework.format.annotation.DateTimeFormat;
+import ru.mrkotyaka.reservation.entity.ReservationStatus;
 
 import java.time.LocalDate;
 
@@ -10,7 +13,7 @@ import java.time.LocalDate;
 @ToString
 @AllArgsConstructor
 @NoArgsConstructor
-public class ResponseDTO {
+public class ResponseDto {
     private Long reservationId;
     private Long roomNumber;
     private String customerNickname;

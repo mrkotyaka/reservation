@@ -32,7 +32,7 @@ public class CustomerEntity {
 
     @Pattern(
             regexp = "^[0-9]{6,10}$",
-            message = "Phone number must be 10–15 digits"
+            message = "Phone number must be 6–10 digits"
     )
     @Column(name = "phoneNumber")
     private String phone_number;

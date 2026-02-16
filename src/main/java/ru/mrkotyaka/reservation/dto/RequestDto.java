@@ -1,6 +1,10 @@
 package ru.mrkotyaka.reservation.dto;
 
-import lombok.*;
+import jakarta.validation.constraints.Email;
+import jakarta.validation.constraints.FutureOrPresent;
+import jakarta.validation.constraints.NotNull;
+import jakarta.validation.constraints.Pattern;
+import org.springframework.format.annotation.DateTimeFormat;
 
 import java.time.LocalDate;
 
@@ -21,14 +25,41 @@ import java.time.LocalDate;
 //    private LocalDate reservationEndDate;
 //}
 
-public record RequestDTO(
+public record RequestDto(
+
+        @NotNull
         Long userId,
+
+        @NotNull
         Long roomNumber,
+
+        @NotNull
         String customerName,
+
+        @NotNull
         String customerLastname,
+
+        @NotNull
         String customerNickname,
+
+        @Pattern(
+                regexp = "^[0-9]{6,10}$",
+                message = "Phone number must be 6–10 digits"
+        )
+        @NotNull
         String phone,
+
+        @Email
+        @NotNull
         String email,
+
+        @NotNull
+        @DateTimeFormat(iso = DateTimeFormat.ISO.DATE)
+        @FutureOrPresent
         LocalDate reservationStartDate,
+
+        @NotNull
+        @DateTimeFormat(iso = DateTimeFormat.ISO.DATE)
+        @FutureOrPresent
         LocalDate reservationEndDate
 ) {}

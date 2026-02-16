@@ -1,4 +1,4 @@
-package ru.mrkotyaka.reservation.domain;
+package ru.mrkotyaka.reservation.entity;
 
 public enum ReservationStatus {
     PENDING,

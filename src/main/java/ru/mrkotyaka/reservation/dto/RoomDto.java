@@ -1,7 +1,5 @@
 package ru.mrkotyaka.reservation.dto;
 
-import lombok.*;
-
 //@Getter
 //@Setter
 //@ToString
@@ -13,7 +11,7 @@ import lombok.*;
 //    private String roomCategory;
 //}
 //public record RoomDTO(Long id, Integer flat, String roomCategory) {}
-public record RoomDTO(
+public record RoomDto(
         Long id,
         Integer flat,
         String roomCategory
