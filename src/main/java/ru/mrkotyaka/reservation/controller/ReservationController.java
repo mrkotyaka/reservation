@@ -1,13 +1,14 @@
 package ru.mrkotyaka.reservation.controller;
 
 import jakarta.validation.Valid;
+import lombok.RequiredArgsConstructor;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.format.annotation.DateTimeFormat;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
-import ru.mrkotyaka.reservation.dto.OnlyStringResponseDto;
+import ru.mrkotyaka.reservation.dto.TxtResponseDto;
 import ru.mrkotyaka.reservation.dto.RequestDto;
 import ru.mrkotyaka.reservation.dto.ResponseDto;
 import ru.mrkotyaka.reservation.dto.RoomDto;
@@ -18,15 +19,12 @@ import java.util.List;
 
 
 @RestController
+@RequiredArgsConstructor
 @RequestMapping("/api/v1/reservation")
 public class ReservationController {
 
     private static final Logger log = LoggerFactory.getLogger(ReservationController.class);
     private final ReservationService reservationService;
-
-    public ReservationController(ReservationService reservationService) {
-        this.reservationService = reservationService;
-    }
 
     @GetMapping
     public List<ResponseDto> getAllReservations() {
@@ -34,7 +32,7 @@ public class ReservationController {
     }
 
     @GetMapping("/{id}")
-    public ResponseEntity<ResponseDto> getReservationById(@PathVariable("id") Long id) {
+    public ResponseEntity<ResponseDto> getReservationById(@PathVariable Long id) {
 //        return reservationService.findById(id)
 //                .map(ResponseEntity::ok)
 //                .orElse(ResponseEntity.status(HttpStatus.NOT_FOUND).build()); //.notFound().build());
@@ -44,16 +42,16 @@ public class ReservationController {
         return ResponseEntity.ok(response);
     }
 
-    @GetMapping("/user/{userId}")
-    public ResponseEntity<List<ResponseDto>> getReservationByUserId(@PathVariable("userId") Long customerId) {
+    @GetMapping("/customer-id/{customerId}")
+    public ResponseEntity<List<ResponseDto>> getReservationByUserId(@PathVariable Long customerId) {
         return ResponseEntity.status(HttpStatus.OK)
                 .header("Access-Control-Allow-Origin", "*")
                 .body(reservationService.findByCustomerId(customerId));
 //        return reservationService.getReservationByUserId(userId);
     }
 
-    @GetMapping("/nick/{nickname}")
-    public ResponseEntity<List<ResponseDto>> getReservationByNickname(@PathVariable("nickname") String nickname) {
+    @GetMapping("/customer-nickname/{nickname}")
+    public ResponseEntity<List<ResponseDto>> getReservationByNickname(@PathVariable String nickname) {
         return ResponseEntity.status(HttpStatus.OK)
                 .header("Access-Control-Allow-Origin", "*")
                 .body(reservationService.findByCustomerNickname(nickname));
@@ -93,10 +91,10 @@ public class ReservationController {
     }
 
     @PatchMapping("/{id}/cancel")
-    public ResponseEntity<OnlyStringResponseDto> cancelReservation(@PathVariable Long id) {
+    public ResponseEntity<TxtResponseDto> cancelReservation(@PathVariable Long id) {
         log.info("Canceling reservation with id {}", id);
         reservationService.cancelReservationById(id);
-        var cancelReservation = new OnlyStringResponseDto("Reservation by id "+ id + " was canceled.");
+        var cancelReservation = new TxtResponseDto("Reservation by id "+ id + " was canceled.");
         return ResponseEntity
                 .ok(cancelReservation);
     }
