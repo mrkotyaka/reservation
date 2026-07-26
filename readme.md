@@ -1,15 +1,128 @@
-# Project reservation rooms at hotels
+# Reservation Management System
+## Описание проекта
+Reservation Management System - это современное веб-приложение для управления бронированиями, разработанное с акцентом на надежность и масштабируемость. Система предоставляет полный цикл управления бронированиями: от создания и отслеживания статусов до управления клиентами и помещениями.
 
-## Implements next api
-- `GET http://localhost:9090/api/v1/reservation` - find all reservations without password
-- `GET http://localhost:9090/api/v1/reservation/{id}` - get reservation by id
-- `GET http://localhost:9090/api/v1/reservation/customer-id/{id}` - get reservation by id of customer
-- `GET http://localhost:9090/api/v1/reservation/customer-nickname/{nickname}` - get reservation by nickname of customer
-- `GET http://localhost:9090/api/v1/reservation/freerooms?startDate=2026-01-24&endDate=2026-01-30` - get reservation by startDate and endDate
-- `GET http://localhost:9090/crypting/{password}` - string password encryption by BCryptPasswordEncoder
-- `POST http://localhost:9090/api/v1/reservation` - create new reservation
-- `POST http://localhost:9090/api/v1/reservation/{id}/approve` - approve reservation in PENDING status by id 
-- `POST http://localhost:9090/change-password?username=kilianrow&newPassword=kilianrow` - change password
-- `PUT http://localhost:9090/api/v1/reservation/{id}` - update reservation by id
-- `PATCH http://localhost:9090/api/v1/reservation/{id}/cancel` - cancel reservation in PENDING status by id 
-- `DELETE http://localhost:9090/api/v1/reservation/{id}` - delete reservation by id
+## Основные возможности
+### 👤 Управление клиентами
+- Регистрация и управление клиентами с валидацией данных
+- Уникальные идентификаторы (nickname) для каждого клиента
+- Валидация контактных данных:
+- Email с проверкой формата
+- Номер телефона (6-10 цифр)
+- Отслеживание истории бронирований для каждого клиента
+- Поддержка мягкого удаления (deleted_at)
+
+### 🏠 Управление помещениями
+- CRUD операции для комнат и помещений
+- Категоризация комнат по типам (roomCategory)
+- Учет номеров помещений (flat)
+- Отслеживание занятости помещений
+
+### 📅 Управление бронированиями
+- Создание бронирований с указанием дат
+- Трекинг статусов бронирований:
+- PENDING - ожидание подтверждения
+- APPROVED - подтверждено
+- CANCELLED - отменено
+- Связь бронирований с клиентами и помещениями
+- История изменений с автоматическими временными метками
+
+## Технологический стек
+### Backend
+- Java 21 - современный язык программирования
+- Spring Boot 3.x - фреймворк для создания микросервисов
+- Spring Data JPA - ORM для работы с базой данных
+- Spring Web - REST API
+- Lombok - уменьшение шаблонного кода
+- MapStruct - маппинг между DTO и Entity
+
+### База данных
+- PostgreSQL - реляционная СУБД
+- Hibernate - JPA реализация
+
+### Инструменты
+- Maven - сборка и управление зависимостями
+- Jakarta Validation - валидация данных
+- Postman - тестирование API
+
+## Архитектура приложения
+### Слои приложения
+```text
+Controller (REST API)
+↓
+Service (Бизнес-логика)
+↓
+Repository (Data Access Layer)
+↓
+Entity (JPA сущности)
+```
+### Ключевые паттерны
+- Dependency Injection - внедрение зависимостей
+- Repository Pattern - абстракция данных
+- DTO Pattern - разделение слоев
+- Builder Pattern - создание объектов
+
+## API Endpoints
+### Управление бронированиями
+```text
+GET    /api/v1/reservation              - Получить все бронирования
+GET    /api/v1/reservation/{id}         - Получить бронирование по ID
+POST   /api/v1/reservation              - Создать новое бронирование
+POST   /api/v1/reservation/{id}/approve - Подтвердить бронирование по ID
+PATCH  /api/v1/reservation/{id}/cancel  - Отменить бронирование по ID
+GET    /api/v1/reservation/freerooms?startDate=2026-01-24&endDate=2026-01-30    - Получить свободные помещения на период
+GET    /api/v1/reservation/customer-id/{id}                                     - Получить бронирования клиента
+GET    /api/v1/reservation/customer-nickname/{nickname}                         - Получить бронирования клиента
+```
+
+## Особенности реализации
+1. Валидация данных
+  - Email: строгая проверка формата
+  - Телефон: 6-10 цифр, только цифры
+  - Даты: проверка корректности диапазона
+  - Уникальность: контроль дубликатов (nickname)
+
+2. Аудирование
+   - @CreationTimestamp - автоматическое создание временных меток
+   - @UpdateTimestamp - автоматическое обновление временных меток
+   - deleted_at - мягкое удаление без потери данных
+
+3. Оптимизация запросов
+   - Lazy Loading - загрузка связей по требованию
+   - Cascade - каскадные операции для связей
+   - Индексация - ускорение поиска по ключевым полям
+   - Пагинация - эффективная работа с большими наборами данных
+
+4. Маппинг данных
+   - Использование MapStruct для преобразования Entity ↔ DTO
+   - Четкое разделение слоев через DTO
+   - Игнорирование служебных полей при маппинге
+
+## Бизнес-ценность
+### Для бизнеса
+📈 Оптимизация использования ресурсов - анализ загрузки помещений<br>
+💰 Увеличение прибыли - выявление неэффективных зон<br>
+🎯 Улучшение клиентского сервиса - персонализация предложений<br>
+📊 Принятие решений на основе данных - аналитические отчеты
+
+### Для клиентов
+📱 Удобное управление бронированиями - онлайн-доступ<br>
+⏰ Автоматическое отслеживание статусов - прозрачность<br>
+📋 История бронирований - полная информация<br>
+🔍 Быстрый поиск доступных помещений - экономия времени
+
+## Архитектурные решения
+### Безопасность и надежность
+- Мягкое удаление для сохранения истории
+- Валидация на уровне сущностей и DTO
+- Транзакционная целостность данных
+
+### Масштабируемость
+- Чистая архитектура с разделением слоев
+- Подготовка к микросервисной архитектуре
+- Оптимизированные запросы к БД
+
+### Расширяемость
+- Enum для статусов (легко добавлять новые статусы)
+- MapStruct для гибкого маппинга
+- Возможность добавления новых типов аналитики
